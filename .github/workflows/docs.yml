@@ -1,0 +1,31 @@
+name: API docs
+
+on: [push, workflow_dispatch]
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pdoc
+        run: pip install pdoc
+
+      - name: Generate API documentation
+        run: pdoc ArchiveUnpacker.py -o site
+
+      - name: Store API documentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-docs
+          path: site/
+
+      - name: Output summary
+        run: |
+          echo "## API documentation generated" >> "$GITHUB_STEP_SUMMARY"
+          ls site >> "$GITHUB_STEP_SUMMARY"
